@@ -831,6 +831,12 @@ function applyM3U(text) {
         );
         if (channel) { channel.streamUrl = entry.url; matched++; }
     }
+    try {
+        localStorage.setItem('eboxImportedStreams', JSON.stringify(
+            channelsData.filter(c => c.streamUrl && !c.streamUrl.includes('example.com') && !c.streamUrl.includes('.invalid'))
+                .map(c => ({id:c.id, url:c.streamUrl}))
+        ));
+    } catch (e) {}
     setM3UStatus(entries.length + " flux détecté(s) — " + matched + " chaîne(s) EBOX associée(s).", matched ? 'ok' : 'warn');
     renderChannels();
     renderSavedChannels();
@@ -858,14 +864,22 @@ async function importM3UUrl() {
 }
 function downloadM3UTemplate() {
     const rows = ['#EXTM3U'];
+    let ready = 0;
     channelsData.forEach(c => {
         rows.push('#EXTINF:-1 tvg-id="ebox-' + c.number + '" tvg-name="' + c.name.replace(/"/g, "'") + '" group-title="' + (categoryLabels[c.category] || c.category) + '",' + c.number + ' - ' + c.name);
-        rows.push(c.streamUrl && !c.streamUrl.includes('example.com') ? c.streamUrl : 'https://flux-a-ajouter.invalid/ebox/' + c.id + '.m3u8');
+        const source = c.streamUrl || '';
+        if (source && !source.includes('example.com') && !source.includes('.invalid')) {
+            rows.push(source);
+            ready++;
+        } else {
+            rows.push('# URL MANQUANTE — ajouter ici le lien autorisé du fournisseur pour ' + c.name);
+        }
     });
-    const blob = new Blob([rows.join('\\n') + '\\n'], {type:'audio/x-mpegurl;charset=utf-8'});
+    const blob = new Blob([rows.join('\n') + '\n'], {type:'audio/x-mpegurl;charset=utf-8'});
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href=url; a.download='EBOX-43-CHAINES.m3u'; a.click();
-    URL.revokeObjectURL(url);
+    const a = document.createElement('a'); a.href=url; a.download='EBOX-43-CHAINES.m3u'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setM3UStatus('Modèle M3U téléchargé : ' + ready + ' flux réel(s) déjà intégré(s), ' + (channelsData.length-ready) + ' lien(s) à fournir.', ready ? 'ok' : 'warn');
 }
 function playChannelSource(source) {
     if (!curVid) return;
@@ -1085,6 +1099,14 @@ function scrollToRecs() {
 
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', () => {
+    try {
+        const imported = JSON.parse(localStorage.getItem('eboxImportedStreams') || '[]');
+        imported.forEach(item => {
+            const channel = channelsData.find(c => c.id === item.id);
+            if (channel && /^https?:\/\//i.test(item.url || '')) channel.streamUrl = item.url;
+        });
+        if (imported.length) setM3UStatus(imported.length + ' flux importé(s) restauré(s) depuis cet appareil.', 'ok');
+    } catch (e) {}
     renderChannels();
     renderSavedChannels();
     renderRecordings();
