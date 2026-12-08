@@ -1,58 +1,1106 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EBOX TV VOD - Canaux Français Québec</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>EBOX TV VOD</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#0a0a0f;color:#f0f0f5;line-height:1.5;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+:root{
+  --bg:#0a0a0f;--surface:#14141a;--surface2:#1e1e28;--surface3:#252530;
+  --ink:#f0f0f5;--muted:#9ca3af;--accent:#e63946;--accent2:#ff6b6b;
+  --accent-glow:rgba(230,57,70,0.35);--vod:#2a9d8f;--vod-glow:rgba(42,157,143,0.3);
+  --line:rgba(255,255,255,0.07);--radius:16px;--radius-sm:10px;
+}
+
+/* HERO */
+.hero{position:relative;padding:3rem 1.2rem 2rem;text-align:center;background:linear-gradient(160deg,#0f0f1a 0%,#1a0a12 40%,#0a0a0f 100%);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,var(--accent-glow) 0%,transparent 50%),radial-gradient(circle at 80% 70%,var(--vod-glow) 0%,transparent 45%);pointer-events:none}
+.hero-content{position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(230,57,70,0.12);color:var(--accent2);padding:0.35rem 0.9rem;border-radius:100px;font-size:0.7rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:1rem;border:1px solid rgba(230,57,70,0.2)}
+.hero-badge::before{content:"●";font-size:0.5rem;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.25}}
+.hero h1{font-size:clamp(1.7rem,5.5vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-0.03em;margin-bottom:0.5rem}
+.hero h1 span{color:var(--accent);text-shadow:0 0 30px var(--accent-glow)}
+.hero p{color:var(--muted);font-size:0.9rem;max-width:460px;margin:0 auto}
+.hero-stats{display:flex;justify-content:center;gap:2rem;margin-top:1.5rem}
+.stat-num{font-size:1.6rem;font-weight:800;color:var(--accent);line-height:1}
+.stat-lbl{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-top:0.2rem}
+
+/* HEADER ACTIONS */
+.header-actions{position:relative;z-index:2;display:flex;justify-content:center;gap:0.5rem;margin-top:1.2rem;flex-wrap:wrap}
+.h-btn{display:flex;align-items:center;gap:0.35rem;background:var(--surface2);border:1px solid var(--line);color:var(--ink);padding:0.5rem 0.9rem;border-radius:100px;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit;touch-action:manipulation}
+.h-btn:hover,.h-btn:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px rgba(230,57,70,0.2)}
+.h-btn.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 20px rgba(230,57,70,0.25)}
+.h-btn .dot{width:7px;height:7px;border-radius:50%;background:var(--vod);animation:blink 1.5s infinite;display:none}
+.h-btn.on .dot{display:inline-block}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* TV BANNER */
+.tv-banner{display:none;background:linear-gradient(90deg,rgba(42,157,143,0.1),rgba(230,57,70,0.08));border:1px solid rgba(42,157,143,0.2);border-radius:var(--radius-sm);padding:0.6rem 1rem;margin:0.7rem auto 0;max-width:460px;align-items:center;justify-content:center;gap:0.5rem;font-size:0.8rem}
+.tv-banner.v{display:flex}
+.tv-banner .tv-code{font-family:monospace;font-size:0.95rem;font-weight:800;color:var(--vod);background:rgba(42,157,143,0.1);padding:0.1rem 0.5rem;border-radius:6px;letter-spacing:0.08em}
+
+/* QUALITY TABLE SECTION */
+.quality-sec{max-width:1100px;margin:0 auto;padding:0.8rem 1rem 0}
+.quality-toggle{display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:0.8rem}
+.qt-btn{background:var(--surface2);border:1px solid var(--line);color:var(--muted);padding:0.5rem 1rem;border-radius:100px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+.qt-btn:hover,.qt-btn:focus{border-color:var(--accent);color:var(--ink);outline:none}
+.qt-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.quality-table{width:100%;border-collapse:collapse;font-size:0.82rem;display:none;animation:in .3s ease}
+.quality-table.v{display:table}
+.quality-table th,.quality-table td{padding:0.65rem 0.7rem;text-align:left;border-bottom:1px solid var(--line)}
+.quality-table th{color:var(--muted);font-weight:600;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;background:var(--surface3)}
+.quality-table tr:hover td{background:var(--surface2)}
+.quality-table td{transition:background .1s}
+.quality-table .q-badge{display:inline-block;padding:0.12rem 0.4rem;border-radius:4px;font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em}
+.q-hd{background:rgba(230,57,70,0.12);color:var(--accent2)}
+.q-fhd{background:rgba(42,157,143,0.15);color:var(--vod)}
+.q-hd2{background:rgba(234,179,8,0.12);color:#eab308}
+.q-sd{background:rgba(156,163,175,0.12);color:var(--muted)}
+.q-dolby{background:rgba(168,85,247,0.15);color:#c084fc}
+.dolby-icon{color:#c084fc;font-size:0.75rem}
+
+/* FILTERS */
+.filters{display:flex;gap:0.45rem;padding:0.85rem 1rem;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100;scrollbar-width:none;-ms-overflow-style:none}
+.filters::-webkit-scrollbar{display:none}
+.f-btn{background:transparent;border:1px solid var(--line);color:var(--muted);padding:0.45rem 0.9rem;border-radius:100px;font-size:0.78rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;font-family:inherit;flex-shrink:0;touch-action:manipulation}
+.f-btn:hover,.f-btn:focus{border-color:var(--accent);color:var(--ink);outline:none}
+.f-btn.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 20px rgba(230,57,70,0.25)}
+
+/* SEARCH */
+.search-wrap{padding:1.2rem 1rem 0.3rem;max-width:1100px;margin:0 auto}
+.search-box{display:flex;gap:0.5rem;max-width:480px}
+.search-box input{flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0.65rem 0.9rem;color:var(--ink);font-size:0.9rem;font-family:inherit;outline:none;transition:border-color .15s}
+.search-box input:focus{border-color:var(--accent)}
+.search-box input::placeholder{color:var(--muted)}
+.search-box button{background:var(--accent);border:none;border-radius:var(--radius-sm);padding:0.65rem 0.9rem;cursor:pointer;font-size:1rem;color:#fff;transition:opacity .15s}
+.search-box button:active{opacity:.7;transform:scale(.96)}
+
+/* SECTIONS */
+main{max-width:1100px;margin:0 auto;padding:0.8rem 1rem 2rem}
+.sec{margin-bottom:1.8rem}
+.sec-hd{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.8rem;padding-bottom:0.5rem;border-bottom:1px solid var(--line)}
+.sec-icon{width:32px;height:32px;border-radius:8px;background:rgba(230,57,70,0.1);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:0.95rem}
+.sec-title{font-size:1.15rem;font-weight:700}
+.sec-desc{color:var(--muted);font-size:0.78rem}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1fr;gap:0.55rem}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0.85rem 1rem;display:flex;align-items:center;gap:0.8rem;cursor:pointer;transition:all .12s;position:relative;overflow:hidden;touch-action:manipulation}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:0;transition:opacity .12s}
+.card:hover,.card:active,.card:focus{background:var(--surface2);outline:none}
+.card:hover::before,.card:active::before,.card:focus::before{opacity:1}
+.card.premium{border-color:rgba(230,57,70,0.2);background:linear-gradient(90deg,var(--surface) 0%,rgba(230,57,70,0.05) 100%)}
+.card.premium .num{background:var(--accent);color:#fff}
+.num{font-size:0.75rem;font-weight:800;color:var(--accent);background:rgba(230,57,70,0.12);padding:0.2rem 0.5rem;border-radius:6px;min-width:42px;text-align:center;flex-shrink:0}
+.info{flex:1;min-width:0}
+.name{font-weight:600;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;align-items:center;gap:0.35rem;margin-top:0.1rem;flex-wrap:wrap}
+.vod{display:inline-flex;align-items:center;gap:0.15rem;background:var(--vod-glow);color:var(--vod);font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:0.1rem 0.35rem;border-radius:4px}
+.vod::before{content:"▶";font-size:0.45rem}
+.price{font-size:0.7rem;color:var(--muted)}
+.lang{font-size:0.6rem;color:var(--muted);background:rgba(255,255,255,0.03);padding:0.06rem 0.3rem;border-radius:4px}
+
+/* SAVED */
+.saved-sec{max-width:1100px;margin:0 auto;padding:0.8rem 1rem 0}
+.saved-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--muted);font-size:0.85rem}
+.empty i{font-size:2.5rem;display:block;margin-bottom:0.6rem;font-style:normal}
+
+/* ===== RECORDINGS SECTION ===== */
+.recordings-sec{max-width:1100px;margin:0 auto;padding:0.8rem 1rem 0}
+.rec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.5rem}
+.rec-grid{display:grid;grid-template-columns:1fr;gap:0.55rem}
+@media(min-width:640px){.rec-grid{grid-template-columns:repeat(2,1fr)}}
+.rec-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0.9rem 1rem;transition:all .12s;position:relative}
+.rec-card:hover{background:var(--surface2)}
+.rec-card .rec-title{font-weight:700;font-size:0.92rem;margin-bottom:0.2rem;display:flex;align-items:center;gap:0.4rem}
+.rec-card .rec-meta{color:var(--muted);font-size:0.78rem;margin-bottom:0.3rem}
+.rec-card .rec-channel{display:inline-flex;align-items:center;gap:0.25rem;background:rgba(230,57,70,0.1);color:var(--accent2);font-size:0.68rem;font-weight:600;padding:0.15rem 0.45rem;border-radius:6px;margin-right:0.3rem}
+.rec-card .rec-time{display:inline-flex;align-items:center;gap:0.25rem;background:rgba(42,157,143,0.1);color:var(--vod);font-size:0.68rem;font-weight:600;padding:0.15rem 0.45rem;border-radius:6px}
+.rec-card .rec-status{display:inline-flex;align-items:center;gap:0.25rem;font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;padding:0.1rem 0.4rem;border-radius:4px;margin-left:auto}
+.rec-status.waiting{background:rgba(234,179,8,0.1);color:#eab308}
+.rec-status.now{background:rgba(230,57,70,0.12);color:var(--accent2);animation:pulse-status 1.5s infinite}
+.rec-status.done{background:rgba(42,157,143,0.1);color:var(--vod)}
+@keyframes pulse-status{0%,100%{opacity:1}50%{opacity:.5}}
+.rec-actions{display:flex;gap:0.4rem;margin-top:0.5rem}
+.rec-btn{background:var(--surface3);border:1px solid var(--line);color:var(--ink);padding:0.35rem 0.7rem;border-radius:8px;font-size:0.72rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .12s}
+.rec-btn:hover{border-color:var(--accent);background:rgba(230,57,70,0.08)}
+.rec-btn.danger:hover{border-color:var(--accent);background:rgba(230,57,70,0.15);color:var(--accent2)}
+
+/* ===== ADD RECORDING MODAL ===== */
+.rec-modal{position:fixed;inset:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:3000;display:flex;align-items:flex-end;justify-content:center;padding:0;opacity:0;pointer-events:none;transition:opacity .25s}
+.rec-modal.show{opacity:1;pointer-events:all}
+.rec-modal-box{background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:480px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s cubic-bezier(.32,.72,0,1)}
+.rec-modal.show .rec-modal-box{transform:translateY(0)}
+@media(min-width:640px){.rec-modal{align-items:center;padding:1rem}.rec-modal-box{border-radius:var(--radius);transform:translateY(20px);max-height:85vh}}
+.rec-m-hd{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;border-bottom:1px solid var(--line)}
+.rec-m-title{font-size:1rem;font-weight:700}
+.rec-form{padding:1.1rem;overflow-y:auto}
+.rec-form label{display:block;font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:0.3rem;margin-top:0.7rem;text-transform:uppercase;letter-spacing:0.04em}
+.rec-form label:first-child{margin-top:0}
+.rec-form input,.rec-form select,.rec-form textarea{width:100%;background:var(--surface3);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;color:var(--ink);font-size:0.88rem;font-family:inherit;outline:none;transition:border-color .15s}
+.rec-form input:focus,.rec-form select:focus,.rec-form textarea:focus{border-color:var(--accent)}
+.rec-form input::placeholder,.rec-form textarea::placeholder{color:var(--muted)}
+.rec-form textarea{resize:vertical;min-height:60px}
+.rec-form .form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
+.rec-form .form-actions{display:flex;gap:0.5rem;margin-top:1.2rem}
+.rec-form .form-actions .btn{flex:1;justify-content:center}
+.rec-form .hint{color:var(--muted);font-size:0.72rem;margin-top:0.2rem}
+
+/* MODAL PLAYER */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:1000;display:flex;align-items:flex-end;justify-content:center;padding:0;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal.show{opacity:1;pointer-events:all}
+.modal-box{background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:700px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(30px);transition:transform .25s cubic-bezier(.32,.72,0,1)}
+.modal.show .modal-box{transform:translateY(0)}
+@media(min-width:640px){.modal{align-items:center;padding:1rem}.modal-box{border-radius:var(--radius);transform:translateY(20px);max-height:85vh}}
+
+.m-hd{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.1rem;border-bottom:1px solid var(--line);flex-shrink:0}
+.m-title{font-size:1rem;font-weight:700}
+.m-close{background:var(--surface3);border:none;color:var(--accent);width:34px;height:34px;border-radius:10px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.m-close:active{background:var(--accent);color:#fff}
+
+.player-wrap{position:relative;background:#000;aspect-ratio:16/9;flex-shrink:0}
+.player-wrap video{width:100%;height:100%;object-fit:contain;display:block}
+.p-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);opacity:0;transition:opacity .2s}
+.player-wrap:hover .p-overlay{opacity:1}
+.p-big{width:64px;height:64px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:1.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px var(--accent-glow);transition:transform .15s}
+.p-big:active{transform:scale(.9)}
+.p-ctrl{position:absolute;bottom:0;left:0;right:0;padding:0.7rem;background:linear-gradient(transparent,rgba(0,0,0,0.75));display:flex;align-items:center;gap:0.5rem;opacity:0;transition:opacity .2s}
+.player-wrap:hover .p-ctrl{opacity:1}
+.c-btn{background:rgba(255,255,255,0.1);border:none;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center}
+.c-btn:active{background:rgba(255,255,255,0.2)}
+.p-bar{flex:1;height:4px;background:rgba(255,255,255,0.2);border-radius:2px;cursor:pointer;position:relative}
+.p-fill{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width .1s linear}
+.p-time{font-size:0.65rem;color:rgba(255,255,255,0.8);font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.vol{width:60px;height:3px;-webkit-appearance:none;appearance:none;background:rgba(255,255,255,0.2);border-radius:2px;outline:none}
+.vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:#fff;cursor:pointer}
+
+.m-info{padding:1rem 1.1rem 1.2rem;overflow-y:auto}
+.m-info h3{font-size:1rem;margin-bottom:0.25rem}
+.m-info p{color:var(--muted);font-size:0.82rem;line-height:1.5}
+.tags{display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.5rem}
+.tag{background:rgba(230,57,70,0.1);color:var(--accent2);font-size:0.68rem;font-weight:600;padding:0.15rem 0.5rem;border-radius:6px}
+.tag.v{background:rgba(42,157,143,0.12);color:var(--vod)}
+.actions{display:flex;gap:0.5rem;margin-top:1rem;flex-wrap:wrap}
+.btn{display:flex;align-items:center;gap:0.3rem;padding:0.55rem 0.9rem;border-radius:10px;font-size:0.8rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .12s;touch-action:manipulation}
+.btn:active{transform:scale(.96)}
+.btn-p{background:var(--accent);color:#fff}
+.btn-p:active{background:#c1121f}
+.btn-s{background:var(--surface3);color:var(--ink);border:1px solid var(--line)}
+.btn-s:active{background:rgba(230,57,70,0.1);border-color:var(--accent)}
+.btn-g{background:var(--vod);color:#fff}
+.btn-g:active{background:#1d7a70}
+.btn-w{background:rgba(234,179,8,0.12);color:#eab308;border:1px solid rgba(234,179,8,0.2)}
+.btn-w:active{background:rgba(234,179,8,0.2)}
+
+/* TV MODAL */
+.tv-modal{position:fixed;inset:0;background:rgba(0,0,0,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:2000;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .3s}
+.tv-modal.show{opacity:1;pointer-events:all}
+.tv-box{background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);width:100%;max-width:420px;padding:2rem 1.5rem;text-align:center;transform:scale(.95);transition:transform .3s}
+.tv-modal.show .tv-box{transform:scale(1)}
+.tv-icon-big{font-size:3rem;margin-bottom:0.8rem;display:block}
+.tv-box h2{font-size:1.2rem;margin-bottom:0.3rem}
+.tv-box>p{color:var(--muted);font-size:0.82rem;margin-bottom:1.2rem;line-height:1.5}
+.tv-code-box{background:var(--surface3);border:2px dashed var(--line);border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:1rem}
+.tv-code-box .label{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.2rem}
+.tv-code-box .code{font-family:monospace;font-size:1.8rem;font-weight:800;color:var(--vod);letter-spacing:0.12em}
+.tv-code-box .timer{font-size:0.72rem;color:var(--muted);margin-top:0.3rem}
+.tv-steps{text-align:left;margin-bottom:1rem}
+.tv-steps li{color:var(--muted);font-size:0.78rem;padding:0.3rem 0;padding-left:1.3rem;position:relative;list-style:none}
+.tv-steps li::before{content:attr(data-num);position:absolute;left:0;color:var(--accent);font-weight:700;font-size:0.72rem}
+.tv-close{background:var(--surface3);border:1px solid var(--line);color:var(--ink);padding:0.55rem 1.2rem;border-radius:var(--radius-sm);font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;margin-top:0.5rem}
+.tv-close:hover,.tv-close:focus{border-color:var(--accent);background:rgba(230,57,70,0.08)}
+.tv-connected{display:none;background:rgba(42,157,143,0.08);border:1px solid var(--vod);border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:0.8rem}
+.tv-connected.v{display:block}
+.tv-connected .ok{font-size:1.8rem;margin-bottom:0.2rem}
+.tv-connected p{color:var(--vod);font-weight:600;font-size:0.85rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(120px);background:var(--surface2);border:1px solid var(--line);color:var(--ink);padding:0.7rem 1.2rem;border-radius:12px;font-size:0.82rem;font-weight:600;z-index:4000;opacity:0;transition:all .35s cubic-bezier(.32,.72,0,1);box-shadow:0 8px 32px rgba(0,0,0,0.5);white-space:nowrap}
+.toast.v{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:var(--vod)}
+.toast.err{border-color:var(--accent)}
+
+/* FOOTER */
+footer{text-align:center;padding:1.5rem 1rem;color:var(--muted);font-size:0.7rem;border-top:1px solid var(--line)}
+
+/* ANIMATIONS */
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.sec{animation:in .35s ease both}
+.sec:nth-child(1){animation-delay:.05s}
+.sec:nth-child(2){animation-delay:.1s}
+.sec:nth-child(3){animation-delay:.15s}
+.sec:nth-child(4){animation-delay:.2s}
+.sec:nth-child(5){animation-delay:.25s}
+.sec:nth-child(6){animation-delay:.3s}
+.sec:nth-child(7){animation-delay:.35s}
+.sec:nth-child(8){animation-delay:.4s}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
 </head>
 <body>
-    <header class="hero">
-        <div class="hero-content">
-            <div class="hero-badge">App VOD 2026</div>
-            <h1>EBOX TV <span>Canaux VOD</span><br>Français Québec</h1>
-            <p class="hero-subtitle">Application complète avec lecteur intégré et fonction Enregistrer</p>
-            <div class="hero-stats">
-                <div class="stat"><div class="stat-number">50+</div><div class="stat-label">Canaux FR</div></div>
-                <div class="stat"><div class="stat-number">4</div><div class="stat-label">Super Écran</div></div>
-                <div class="stat"><div class="stat-number">VOD</div><div class="stat-label">Sur Demande</div></div>
-            </div>
+
+<header class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">App VOD 2026</div>
+    <h1>EBOX TV <span>Canaux VOD</span><br>Français Québec</h1>
+    <p>Application avec lecteur, enregistrement d'émissions et connexion TV</p>
+    <div class="hero-stats">
+      <div><div class="stat-num">50+</div><div class="stat-lbl">Canaux FR</div></div>
+      <div><div class="stat-num">4</div><div class="stat-lbl">Super Écran</div></div>
+      <div><div class="stat-num">VOD</div><div class="stat-lbl">Sur Demande</div></div>
+    </div>
+    <div class="header-actions">
+      <button class="h-btn" id="tvBtn" onclick="openTvModal()">
+        <span class="dot" id="tvDot"></span>📺 Mode TV
+      </button>
+      <button class="h-btn" onclick="openRecModal()">📋 Planifier</button>
+      <button class="h-btn" onclick="scrollToSaved()">⭐ Favoris</button>
+      <button class="h-btn" onclick="scrollToRecs()">📼 Enregistrements</button>
+    </div>
+    <div class="tv-banner" id="tvBanner">
+      <span>📡</span>
+      <span>TV connectée — Code:</span>
+      <span class="tv-code" id="tvCodeDisp">----</span>
+    </div>
+  </div>
+</header>
+
+<!-- QUALITY TABLE -->
+<section class="quality-sec">
+  <div class="quality-toggle">
+    <button class="qt-btn on" id="qtBtn" onclick="toggleQualityTable()">📊 Table des qualités vidéo</button>
+  </div>
+  <table class="quality-table v" id="qualityTable">
+    <thead>
+      <tr><th>Chaîne</th><th>Poste</th><th>Qualité</th><th>Résolution</th><th>Audio</th></tr>
+    </thead>
+    <tbody id="qualityBody"></tbody>
+  </table>
+</section>
+
+<nav class="filters" id="filters">
+  <button class="f-btn on" data-f="all">Tous</button>
+  <button class="f-btn" data-f="premium">Premium</button>
+  <button class="f-btn" data-f="films">Films</button>
+  <button class="f-btn" data-f="series">Séries</button>
+  <button class="f-btn" data-f="base">Base</button>
+  <button class="f-btn" data-f="info">Info</button>
+  <button class="f-btn" data-f="decouverte">Découverte</button>
+  <button class="f-btn" data-f="famille">Famille</button>
+  <button class="f-btn" data-f="lifestyle">Lifestyle</button>
+</nav>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <input type="text" id="q" placeholder="Rechercher une chaîne..." autocomplete="off">
+    <button id="qBtn">🔍</button>
+  </div>
+</div>
+<section class="quality-sec" id="m3uTools" style="padding-top:1rem">
+  <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem">
+    <h2 style="font-size:1rem;margin-bottom:.35rem">📡 Playlist M3U — 43 chaînes</h2>
+    <p style="color:var(--muted);font-size:.8rem;margin-bottom:.8rem">Importe une playlist M3U/M3U8 pour associer les vrais flux aux chaînes EBOX. Tu peux aussi télécharger le modèle de 43 entrées.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <input id="m3uFile" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" style="max-width:100%;color:var(--muted)">
+      <button class="btn btn-p" type="button" onclick="importM3UFile()">Importer le fichier</button>
+      <button class="btn btn-s" type="button" onclick="downloadM3UTemplate()">Télécharger le modèle M3U</button>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem">
+      <input id="m3uUrl" type="url" placeholder="URL de ta playlist M3U" style="flex:1;min-width:190px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:.65rem;color:var(--ink)">
+      <button class="btn btn-s" type="button" onclick="importM3UUrl()">Charger l’URL</button>
+    </div>
+    <p id="m3uStatus" role="status" style="font-size:.78rem;color:var(--muted);margin-top:.65rem">Aucun flux réel chargé. Le modèle contient 43 entrées à compléter.</p>
+  </div>
+</section>
+
+<div class="saved-sec" id="savedSec" style="display:none"></div>
+
+<div class="recordings-sec" id="recSec" style="display:none"></div>
+
+<main id="main"></main>
+
+<footer>
+  <p>EBOX TV VOD — Guide des canaux Français Québec 2026</p>
+  <p style="margin-top:0.3rem">Les prix et disponibilités sont sujets à changement.</p>
+</footer>
+
+<!-- PLAYER MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<!-- TV MODAL -->
+<div class="tv-modal" id="tvModal">
+  <div class="tv-box">
+    <span class="tv-icon-big">📺</span>
+    <h2>Connecter un téléviseur</h2>
+    <p>Associez cette application à votre téléviseur intelligent.</p>
+    <div class="tv-connected" id="tvConnected">
+      <div class="ok">✓</div>
+      <p>Téléviseur connecté !</p>
+      <p style="color:var(--muted);font-size:0.75rem;margin-top:0.2rem">Vous pouvez lancer des chaînes sur votre TV.</p>
+    </div>
+    <div id="tvConnectPanel">
+      <div class="tv-code-box">
+        <div class="label">Code d'activation</div>
+        <div class="code" id="tvCode">----</div>
+        <div class="timer" id="tvTimer">Expire dans 10:00</div>
+      </div>
+      <ol class="tv-steps">
+        <li data-num="1.">Ouvrez l'application EBOX TV sur votre téléviseur</li>
+        <li data-num="2.">Allez dans Paramètres → Appareils connectés</li>
+        <li data-num="3.">Entrez le code ci-dessus sur votre TV</li>
+        <li data-num="4.">La connexion s'établit automatiquement</li>
+      </ol>
+      <button class="btn btn-g" onclick="generateTvCode()" style="width:100%;justify-content:center;margin-bottom:0.4rem">🔄 Nouveau code</button>
+    </div>
+    <button class="tv-close" onclick="closeTvModal()">Fermer</button>
+  </div>
+</div>
+
+<!-- ADD RECORDING MODAL -->
+<div class="rec-modal" id="recModal">
+  <div class="rec-modal-box">
+    <div class="rec-m-hd">
+      <div class="rec-m-title">📋 Planifier un enregistrement</div>
+      <button class="m-close" onclick="closeRecModal()">✕</button>
+    </div>
+    <div class="rec-form">
+      <label>Nom de l'émission / film</label>
+      <input type="text" id="recTitle" placeholder="Ex: Le film du dimanche soir">
+      <label>Chaîne</label>
+      <select id="recChannel"></select>
+      <div class="hint">Vous pouvez planifier même en regardant une autre chaîne</div>
+      <div class="form-row">
+        <div>
+          <label>Date</label>
+          <input type="date" id="recDate">
         </div>
-    </header>
+        <div>
+          <label>Heure de début</label>
+          <input type="time" id="recTime">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Durée (min)</label>
+          <input type="number" id="recDuration" value="120" min="5" max="300">
+        </div>
+        <div>
+          <label>Qualité</label>
+          <select id="recQuality">
+            <option value="FHD">FHD 1080p</option>
+            <option value="HD">HD 720p</option>
+            <option value="SD">SD 480p</option>
+          </select>
+        </div>
+      </div>
+      <label>Notes (optionnel)</label>
+      <textarea id="recNotes" placeholder="Saison, épisode, description..."></textarea>
+      <div class="form-actions">
+        <button class="btn btn-g" onclick="saveRecording()">💾 Enregistrer</button>
+        <button class="btn btn-s" onclick="closeRecModal()">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <nav class="filter-bar">
-        <button class="filter-btn active" data-filter="all">Tous</button>
-        <button class="filter-btn" data-filter="premium">Premium</button>
-        <button class="filter-btn" data-filter="films">Films</button>
-        <button class="filter-btn" data-filter="series">Séries</button>
-        <button class="filter-btn" data-filter="base">Base</button>
-        <button class="filter-btn" data-filter="info">Info</button>
-        <button class="filter-btn" data-filter="decouverte">Découverte</button>
-        <button class="filter-btn" data-filter="famille">Famille</button>
-        <button class="filter-btn" data-filter="lifestyle">Lifestyle</button>
-    </nav>
+<div class="toast" id="toast"></div>
 
-    <main>
-        <section class="search-section">
-            <div class="search-box">
-                <input type="text" id="searchInput" placeholder="Rechercher une chaîne...">
-                <button id="searchBtn">🔍</button>
-            </div>
-        </section>
+<script>
 
-        <section id="channelsContainer">
-            <!-- Les canaux seront injectés par JS -->
-        </section>
-    </main>
 
-    <footer>
-        <p>EBOX TV VOD App - Guide des canaux Français Québec 2026</p>
-        <p>Les prix et disponibilités sont sujets à changement.</p>
-    </footer>
+// ===== DONNÉES DES CANAUX AVEC QUALITÉS =====
+const channelsData = [
+    // === SUPER ÉCRAN (Premium) ===
+    { id:"se1", number:410, name:"Super Écran 1", category:"premium", price:"22,00 $", lang:"FR", vod:true,
+      desc:"Films et séries exclusives en français, sans publicité. 5 nouveaux films tous les week-ends.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital 5.1", streamUrl:"https://example.com/stream/se1" },
+    { id:"se2", number:411, name:"Super Écran 2", category:"premium", price:"22,00 $", lang:"FR", vod:true,
+      desc:"Deuxième canal Super Écran avec films et séries originales en continu.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital 5.1", streamUrl:"https://example.com/stream/se2" },
+    { id:"se3", number:412, name:"Super Écran 3", category:"premium", price:"22,00 $", lang:"FR", vod:true,
+      desc:"Troisième canal Super Écran avec contenu varié de films et séries.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital 5.1", streamUrl:"https://example.com/stream/se3" },
+    { id:"se4", number:413, name:"Super Écran 4", category:"premium", price:"22,00 $", lang:"FR", vod:true,
+      desc:"Quatrième canal Super Écran avec films classiques et nouveautés.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital 5.1", streamUrl:"https://example.com/stream/se4" },
 
-    <script src="js/channels.js"></script>
-    <script src="js/app.js"></script>
+    // === CRAVE / HBO / STARZ ===
+    { id:"crave1", number:401, name:"Crave + Movies + HBO", category:"premium", price:"22,00 $", lang:"FR/EN", vod:true,
+      desc:"Films récents, séries HBO et contenu original Crave.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital Plus 5.1", streamUrl:"https://example.com/stream/crave1" },
+    { id:"crave2", number:402, name:"Crave 2", category:"premium", price:"22,00 $", lang:"FR/EN", vod:true,
+      desc:"Deuxième canal Crave avec plus de contenu films et séries.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital Plus 5.1", streamUrl:"https://example.com/stream/crave2" },
+    { id:"crave3", number:403, name:"Crave 3", category:"premium", price:"22,00 $", lang:"FR/EN", vod:true,
+      desc:"Troisième canal Crave avec contenu supplémentaire.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital Plus 5.1", streamUrl:"https://example.com/stream/crave3" },
+    { id:"hbo1", number:404, name:"HBO 1", category:"premium", price:"22,00 $", lang:"FR/EN", vod:true,
+      desc:"Séries HBO en primeur : Game of Thrones, Succession, The Last of Us et plus.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital Plus 5.1", streamUrl:"https://example.com/stream/hbo1" },
+    { id:"starz1", number:405, name:"STARZ", category:"premium", price:"5,99 $", lang:"FR/EN", vod:true,
+      desc:"Films et séries STARZ avec contenu en français.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital 5.1", streamUrl:"https://example.com/stream/starz1" },
+    { id:"starz2", number:406, name:"STARZ 2", category:"premium", price:"5,99 $", lang:"FR/EN", vod:true,
+      desc:"Deuxième canal STARZ avec films et séries supplémentaires.",
+      quality:"FHD", resolution:"1080p", audio:"Dolby Digital 5.1", streamUrl:"https://example.com/stream/starz2" },
+
+    // === FILMS FRANÇAIS ===
+    { id:"cinepop", number:116, name:"CinéPop", category:"films", price:"6,00 $", lang:"FR", vod:false,
+      desc:"Films populaires québécois et canadiens-français.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/cinepop" },
+    { id:"frissons", number:118, name:"Frissons TV", category:"films", price:"2,50 $", lang:"FR", vod:false,
+      desc:"Films d'horreur, thriller et suspense en français.",
+      quality:"HD", resolution:"720p", audio:"Dolby Digital 2.0", streamUrl:"https://example.com/stream/frissons" },
+    { id:"movietime", number:111, name:"MovieTime", category:"films", price:"3,10 $", lang:"EN", vod:false,
+      desc:"Films classiques et récents en anglais.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/movietime" },
+    { id:"prise2", number:117, name:"Prise 2", category:"films", price:"2,00 $", lang:"FR", vod:false,
+      desc:"Rediffusion de films et séries populaires en français.",
+      quality:"SD", resolution:"480p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/prise2" },
+    { id:"serieplus", number:169, name:"Série Plus", category:"series", price:"3,15 $", lang:"FR", vod:false,
+      desc:"Séries télé québécoises et internationales en français.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/serieplus" },
+    { id:"ellefic", number:185, name:"ELLE Fictions", category:"series", price:"3,00 $", lang:"FR", vod:false,
+      desc:"Séries dramatiques, comédies et téléromans québécois.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/ellefic" },
+    { id:"temoin", number:105, name:"Témoin", category:"films", price:"2,00 $", lang:"FR", vod:false,
+      desc:"Films et documentaires judiciaires, enquêtes criminelles.",
+      quality:"SD", resolution:"480p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/temoin" },
+    { id:"ztv", number:186, name:"Z", category:"series", price:"7,00 $", lang:"FR", vod:false,
+      desc:"Séries dramatiques, films et téléromans en français.",
+      quality:"HD", resolution:"720p", audio:"Dolby Digital 2.0", streamUrl:"https://example.com/stream/ztv" },
+
+    // === CHAINES DE BASE ===
+    { id:"radio-can", number:2, name:"ICI Radio-Canada Montréal", category:"base", price:"Inclus", lang:"FR", vod:true,
+      desc:"Chaîne publique québécoise avec nouvelles, émissions et séries originales.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/rcmtl" },
+    { id:"tva", number:15, name:"TVA Montréal", category:"base", price:"Inclus", lang:"FR", vod:false,
+      desc:"Réseau privé québécois avec nouvelles, divertissement et séries.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/tva" },
+    { id:"noovo", number:9, name:"Noovo Montréal", category:"base", price:"Inclus", lang:"FR", vod:false,
+      desc:"Chaîne québécoise avec réalité, téléréalité et divertissement.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/noovo" },
+    { id:"tele-quebec", number:20, name:"Télé-Québec", category:"base", price:"Inclus", lang:"FR", vod:false,
+      desc:"Chaîne éducative et culturelle du Québec.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/tq" },
+    { id:"ici-mtl", number:47, name:"ICI Montréal", category:"base", price:"Inclus", lang:"FR", vod:false,
+      desc:"Chaîne locale de Radio-Canada pour la région de Montréal.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/icimtl" },
+    { id:"cpac-fr", number:51, name:"CPAC Français", category:"base", price:"Inclus", lang:"FR", vod:false,
+      desc:"Couverture parlementaire canadienne en français.",
+      quality:"SD", resolution:"480p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/cpacfr" },
+    { id:"tv5", number:40, name:"TV5", category:"base", price:"Inclus", lang:"FR", vod:false,
+      desc:"Chaîne internationale francophone avec programmes de France, Belgique, Suisse.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/tv5" },
+    { id:"unis", number:39, name:"Unis TV", category:"base", price:"Inclus", lang:"FR", vod:false,
+      desc:"Chaîne de la diversité et des communautés culturelles du Québec.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/unis" },
+    { id:"savoir", number:37, name:"Savoir Média", category:"base", price:"Inclus", lang:"FR", vod:false,
+      desc:"Chaîne éducative avec documentaires, débats et culture.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/savoir" },
+    { id:"assnat", number:50, name:"Canal Ass. Nat. QC", category:"base", price:"Inclus", lang:"FR", vod:false,
+      desc:"Diffusion en direct des débats de l'Assemblée nationale du Québec.",
+      quality:"SD", resolution:"480p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/assnat" },
+
+    // === INFORMATION ===
+    { id:"rdi", number:210, name:"ICI RDI", category:"info", price:"4,00 $", lang:"FR", vod:true,
+      desc:"Information continue 24/7 de Radio-Canada en français.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/rdi" },
+    { id:"lcn", number:211, name:"LCN", category:"info", price:"2,00 $", lang:"FR", vod:true,
+      desc:"Le Canal Nouvelles : information en continu pour le Québec.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/lcn" },
+    { id:"fr24", number:42, name:"France 24", category:"info", price:"2,00 $", lang:"FR", vod:true,
+      desc:"Actualité internationale 24h/24 en français.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/fr24" },
+
+    // === DÉCOUVERTE ===
+    { id:"historia", number:195, name:"Historia", category:"decouverte", price:"3,15 $", lang:"FR", vod:true,
+      desc:"Histoire, documentaires et émissions sur le patrimoine québécois.",
+      quality:"HD", resolution:"720p", audio:"Dolby Digital 2.0", streamUrl:"https://example.com/stream/historia" },
+    { id:"evasion", number:136, name:"Évasion", category:"decouverte", price:"2,00 $", lang:"FR", vod:true,
+      desc:"Voyage, aventure, découvertes locales et internationales.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/evasion" },
+    { id:"explora", number:132, name:"ICI Explora", category:"decouverte", price:"3,00 $", lang:"FR", vod:true,
+      desc:"Science, nature, environnement et découvertes scientifiques.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/explora" },
+    { id:"planete", number:133, name:"Planète+", category:"decouverte", price:"2,00 $", lang:"FR", vod:false,
+      desc:"Documentaires de référence sur l'histoire, la science et la société.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/planete" },
+
+    // === FAMILLE ===
+    { id:"teletoon", number:148, name:"Télétoon (FR)", category:"famille", price:"3,15 $", lang:"FR", vod:false,
+      desc:"Dessins animés et séries pour enfants et ados en français.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/teletoon" },
+    { id:"tfo", number:152, name:"TFO", category:"famille", price:"2,00 $", lang:"FR", vod:false,
+      desc:"Chaîne éducative franco-ontarienne avec contenu pour toute la famille.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/tfo" },
+    { id:"disney", number:159, name:"Disney Channel", category:"famille", price:"3,15 $", lang:"FR/EN", vod:false,
+      desc:"Films et séries Disney pour toute la famille.",
+      quality:"HD", resolution:"720p", audio:"Dolby Digital 2.0", streamUrl:"https://example.com/stream/disney" },
+
+    // === LIFESTYLE ===
+    { id:"canalvie", number:107, name:"Canal Vie", category:"lifestyle", price:"7,00 $", lang:"FR", vod:false,
+      desc:"Téléréalité, relations, famille et style de vie québécois.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/canalvie" },
+    { id:"zeste", number:103, name:"Zeste", category:"lifestyle", price:"2,00 $", lang:"FR", vod:false,
+      desc:"Cuisine, gastronomie et art de vivre culinaire.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/zeste" },
+    { id:"casa", number:102, name:"CASA", category:"lifestyle", price:"2,00 $", lang:"FR", vod:false,
+      desc:"Décoration, rénovation et aménagement intérieur.",
+      quality:"SD", resolution:"480p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/casa" },
+    { id:"artv", number:197, name:"ICI ARTV", category:"lifestyle", price:"3,00 $", lang:"FR", vod:false,
+      desc:"Arts, culture, spectacles et créativité québécoise.",
+      quality:"HD", resolution:"720p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/artv" },
+    { id:"telemag", number:48, name:"TéléMag", category:"lifestyle", price:"2,00 $", lang:"FR", vod:false,
+      desc:"Télé-achat et produits pour la maison.",
+      quality:"SD", resolution:"480p", audio:"Stéréo 2.0", streamUrl:"https://example.com/stream/telemag" },
+];
+
+const categoryLabels = {
+    premium: "🎬 Premium",
+    films: "🍿 Films",
+    series: "📺 Séries",
+    base: "📡 Chaînes de Base",
+    info: "📰 Information",
+    decouverte: "🔭 Découverte",
+    famille: "👨‍👩‍👧‍👦 Famille",
+    lifestyle: "🏠 Lifestyle"
+};
+
+// ===== UTILITAIRES =====
+function getSavedChannels() {
+    try { return JSON.parse(localStorage.getItem('eboxSavedChannels')) || []; }
+    catch { return []; }
+}
+function saveChannelId(id) {
+    const saved = getSavedChannels();
+    if (!saved.includes(id)) {
+        saved.push(id);
+        localStorage.setItem('eboxSavedChannels', JSON.stringify(saved));
+        showToast('✓ Chaîne enregistrée dans les favoris !', 'ok');
+        renderSavedChannels();
+    } else {
+        showToast('Déjà dans les favoris', 'err');
+    }
+}
+function removeSavedChannelId(id) {
+    let saved = getSavedChannels().filter(x => x !== id);
+    localStorage.setItem('eboxSavedChannels', JSON.stringify(saved));
+    showToast('✓ Retirée des favoris', 'ok');
+    renderSavedChannels();
+}
+function isChannelSaved(id) { return getSavedChannels().includes(id); }
+
+function showToast(msg, type) {
+    let t = document.getElementById('toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.className = 'toast ' + (type || '');
+    requestAnimationFrame(() => t.classList.add('v'));
+    setTimeout(() => t.classList.remove('v'), 2500);
+}
+
+// ===== RENDU CANAUX =====
+let currentFilter = 'all', currentSearch = '';
+
+function groupByCategory(arr) {
+    const g = {};
+    arr.forEach(c => { if (!g[c.category]) g[c.category] = []; g[c.category].push(c); });
+    return g;
+}
+
+function cardHtml(c) {
+    const prem = c.category === 'premium';
+    return '<div class="card ' + (prem ? 'premium' : '') + '" data-id="' + c.id + '" onclick="openPlayer('' + c.id + '')">' +
+        '<div class="num">' + c.number + '</div>' +
+        '<div class="info">' +
+            '<div class="name">' + c.name + '</div>' +
+            '<div class="meta">' +
+                (c.vod ? '<span class="vod">VOD</span>' : '') +
+                '<span class="price">' + c.price + '</span>' +
+                '<span class="lang">' + c.lang + '</span>' +
+                '<span class="lang">' + c.quality + '</span>' +
+            '</div>' +
+        '</div></div>';
+}
+
+function renderChannels() {
+    const el = document.getElementById('main');
+    let f = channelsData.slice();
+    if (currentFilter !== 'all') f = f.filter(c => c.category === currentFilter);
+    if (currentSearch.trim()) {
+        const q = currentSearch.toLowerCase();
+        f = f.filter(c => c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || String(c.number).includes(q));
+    }
+    if (!f.length) { el.innerHTML = '<div class="empty"><i>📡</i>Aucune chaîne trouvée.</div>'; return; }
+    const groups = groupByCategory(f);
+    let html = '';
+    for (const [cat, arr] of Object.entries(groups)) {
+        html += '<div class="sec"><div class="sec-hd"><div class="sec-icon"></div><div><div class="sec-title">' + (categoryLabels[cat] || cat) + '</div></div></div><div class="grid">' + arr.map(cardHtml).join('') + '</div></div>';
+    }
+    el.innerHTML = html;
+}
+
+function renderSavedChannels() {
+    const ids = getSavedChannels();
+    const saved = channelsData.filter(c => ids.includes(c.id));
+    const el = document.getElementById('savedSec');
+    if (!saved.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = 'block';
+    el.innerHTML = '<div class="sec-hd" style="margin-bottom:0.8rem"><div class="sec-icon">⭐</div><div class="sec-title">Mes Favoris</div></div><div class="grid">' + saved.map(cardHtml).join('') + '</div>';
+}
+
+// ===== QUALITY TABLE =====
+function renderQualityTable() {
+    const tbody = document.getElementById('qualityBody');
+    if (!tbody) return;
+    const sorted = channelsData.slice().sort((a, b) => a.number - b.number);
+    tbody.innerHTML = sorted.map(c => {
+        let qClass = 'q-sd';
+        if (c.quality === 'FHD') qClass = 'q-fhd';
+        else if (c.quality === 'HD') qClass = 'q-hd2';
+        const dolby = c.audio.toLowerCase().includes('dolby');
+        return '<tr>' +
+            '<td>' + c.name + '</td>' +
+            '<td>' + c.number + '</td>' +
+            '<td><span class="q-badge ' + qClass + '">' + c.quality + '</span></td>' +
+            '<td>' + c.resolution + '</td>' +
+            '<td>' + (dolby ? '<span class="dolby-icon">🔊</span> ' : '') + c.audio + '</td>' +
+            '</tr>';
+    }).join('');
+}
+
+function toggleQualityTable() {
+    const tbl = document.getElementById('qualityTable');
+    const btn = document.getElementById('qtBtn');
+    if (!tbl) return;
+    const show = !tbl.classList.contains('v');
+    tbl.classList.toggle('v', show);
+    btn.classList.toggle('on', show);
+    btn.textContent = show ? '📊 Masquer les qualités' : '📊 Table des qualités vidéo';
+}
+
+// ===== PLAYER =====
+let curVid = null, isPlaying = false;
+
+function openPlayer(channelId) {
+    const ch = channelsData.find(c => c.id === channelId);
+    if (!ch) return;
+    const modal = document.getElementById('modal');
+    const box = document.getElementById('modalBox');
+    const saved = isChannelSaved(ch.id);
+
+    box.innerHTML =
+        '<div class="m-hd">' +
+            '<div class="m-title">📺 ' + ch.name + ' <span style="color:var(--muted);font-size:0.8rem;font-weight:400">— Poste ' + ch.number + '</span></div>' +
+            '<button class="m-close" onclick="closePlayer()">✕</button>' +
+        '</div>' +
+        '<div class="player-wrap" id="pWrap">' +
+            '<video id="vPlayer" preload="metadata"></video>' +
+            '<div class="p-overlay" id="pOverlay"><button class="p-big" onclick="togglePlay()">▶</button></div>' +
+            '<div class="p-ctrl">' +
+                '<button class="c-btn" onclick="togglePlay()" id="ppBtn">▶</button>' +
+                '<div class="p-bar" onclick="seek(event)"><div class="p-fill" id="pFill"></div></div>' +
+                '<span class="p-time" id="pTime">0:00 / 0:00</span>' +
+                '<button class="c-btn" onclick="toggleMute()" id="mBtn">🔊</button>' +
+                '<input type="range" class="vol" min="0" max="1" step="0.05" value="1" oninput="setVol(this.value)">' +
+                '<button class="c-btn" onclick="toggleFs()">⛶</button>' +
+            '</div>' +
+        '</div>' +
+        '<div class="m-info">' +
+            '<h3>' + ch.name + '</h3>' +
+            '<p>' + ch.desc + '</p>' +
+            '<div class="tags">' +
+                '<span class="tag">Poste ' + ch.number + '</span>' +
+                '<span class="tag">' + ch.price + '</span>' +
+                '<span class="tag">' + ch.lang + '</span>' +
+                '<span class="tag">' + ch.quality + ' ' + ch.resolution + '</span>' +
+                '<span class="tag v">' + ch.audio + '</span>' +
+                (ch.vod ? '<span class="tag v">✓ VOD</span>' : '') +
+            '</div>' +
+            '<div class="actions">' +
+                '<button class="btn btn-p" onclick="togglePlay()" id="mpBtn">▶ Lecture</button>' +
+                '<button class="btn ' + (saved ? 'btn-s' : 'btn-g') + '" id="svBtn" onclick="toggleSave('' + ch.id + '')">' + (saved ? '✓ Favori' : '⭐ Enregistrer') + '</button>' +
+                '<button class="btn btn-w" onclick="openRecModal('' + ch.id + '')">📋 Planifier</button>' +
+                '<button class="btn btn-s" onclick="castToTv('' + ch.id + '')">📺 Lancer sur TV</button>' +
+                '<button class="btn btn-s" onclick="closePlayer()">✕ Fermer</button>' +
+            '</div>' +
+        '</div>';
+
+    modal.classList.add('show');
+    curVid = document.getElementById('vPlayer');
+    const source = ch.streamUrl || "";
+    if (!source || source.includes("example.com") || source.includes(".invalid")) {
+        setM3UStatus("Aucun flux réel associé à " + ch.name + ". Importe ta playlist M3U pour activer la lecture.", "warn");
+    } else {
+        playChannelSource(source);
+    }
+    curVid.addEventListener('timeupdate', updProg);
+    curVid.addEventListener('ended', () => { isPlaying = false; updBtn(); });
+    curVid.addEventListener('loadedmetadata', updTime);
+    document.getElementById('pWrap').addEventListener('click', e => {
+        if (e.target.id === 'pWrap' || e.target.tagName === 'VIDEO') togglePlay();
+    });
+}
+
+function closePlayer() {
+    const m = document.getElementById('modal');
+    if (m) m.classList.remove('show');
+    if (curVid) { curVid.pause(); curVid.src = ''; curVid = null; }
+    isPlaying = false;
+}
+function togglePlay() {
+    if (!curVid) return;
+    if (curVid.paused) {
+        curVid.play().then(() => { isPlaying = true; updBtn(); document.getElementById('pOverlay').style.opacity = '0'; document.getElementById('pOverlay').style.pointerEvents = 'none'; }).catch(() => showToast('Lecture impossible', 'err'));
+    } else { curVid.pause(); isPlaying = false; updBtn(); document.getElementById('pOverlay').style.opacity = ''; document.getElementById('pOverlay').style.pointerEvents = ''; }
+}
+function updBtn() {
+    const ic = isPlaying ? '⏸' : '▶';
+    const lb = isPlaying ? '⏸ Pause' : '▶ Lecture';
+    const bp = document.getElementById('pOverlay');
+    const pp = document.getElementById('ppBtn');
+    const mp = document.getElementById('mpBtn');
+    if (bp) bp.innerHTML = '<button class="p-big" onclick="togglePlay()">' + ic + '</button>';
+    if (pp) pp.textContent = ic;
+    if (mp) mp.textContent = lb;
+}
+function updProg() { if (!curVid) return; const p = (curVid.currentTime / curVid.duration) * 100; const f = document.getElementById('pFill'); if (f) f.style.width = p + '%'; updTime(); }
+function updTime() { const d = document.getElementById('pTime'); if (!d || !curVid) return; d.textContent = fmt(curVid.currentTime) + ' / ' + fmt(curVid.duration || 0); }
+function fmt(s) { if (!s || isNaN(s)) return '0:00'; const m = Math.floor(s / 60); const sec = Math.floor(s % 60).toString().padStart(2, '0'); return m + ':' + sec; }
+function seek(e) { if (!curVid) return; const r = e.currentTarget.getBoundingClientRect(); curVid.currentTime = ((e.clientX - r.left) / r.width) * curVid.duration; }
+function toggleMute() { if (!curVid) return; curVid.muted = !curVid.muted; const b = document.getElementById('mBtn'); if (b) b.textContent = curVid.muted ? '🔇' : '🔊'; }
+function setVol(v) { if (!curVid) return; curVid.volume = v; curVid.muted = v == 0; const b = document.getElementById('mBtn'); if (b) b.textContent = v == 0 ? '🔇' : '🔊'; }
+function toggleFs() { const w = document.getElementById('pWrap'); if (!w) return; if (document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen(); }
+function toggleSave(id) {
+    const saved = isChannelSaved(id);
+    const btn = document.getElementById('svBtn');
+    if (saved) { removeSavedChannelId(id); if (btn) { btn.textContent = '⭐ Enregistrer'; btn.className = 'btn btn-g'; } }
+    else { saveChannelId(id); if (btn) { btn.textContent = '✓ Favori'; btn.className = 'btn btn-s'; } }
+}
+
+// ===== IMPORT / EXPORT M3U =====
+let activeHls = null;
+function setM3UStatus(message, type) {
+    const el = document.getElementById('m3uStatus');
+    if (el) { el.textContent = message; el.style.color = type === 'ok' ? 'var(--vod)' : type === 'warn' ? '#eab308' : 'var(--muted)'; }
+}
+function normalizeChannelName(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function parseM3U(text) {
+    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    const parsed = [];
+    let meta = '';
+    for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF')) { meta = line; continue; }
+        if (line.startsWith('#')) continue;
+        if (/^https?:\/\//i.test(line)) { parsed.push({meta, url:line}); meta=''; }
+    }
+    return parsed;
+}
+function applyM3U(text) {
+    const entries = parseM3U(text);
+    let matched = 0;
+    for (const entry of entries) {
+        const id = (entry.meta.match(/tvg-id="([^"]+)"/i) || [])[1] || '';
+        const tvgName = (entry.meta.match(/tvg-name="([^"]+)"/i) || [])[1] || '';
+        const displayName = (entry.meta.split(',').slice(1).join(',') || '').trim();
+        const channel = channelsData.find(c =>
+            (id && (id === c.id || id === 'ebox-' + c.number)) ||
+            (tvgName && normalizeChannelName(tvgName) === normalizeChannelName(c.name)) ||
+            (displayName && normalizeChannelName(displayName).includes(normalizeChannelName(c.name)))
+        );
+        if (channel) { channel.streamUrl = entry.url; matched++; }
+    }
+    setM3UStatus(entries.length + " flux détecté(s) — " + matched + " chaîne(s) EBOX associée(s).", matched ? 'ok' : 'warn');
+    renderChannels();
+    renderSavedChannels();
+    return {entries:entries.length, matched};
+}
+function importM3UFile() {
+    const input = document.getElementById('m3uFile');
+    const file = input && input.files && input.files[0];
+    if (!file) { setM3UStatus("Choisis d’abord un fichier .m3u ou .m3u8.", 'warn'); return; }
+    const reader = new FileReader();
+    reader.onload = () => applyM3U(reader.result || '');
+    reader.onerror = () => setM3UStatus("Impossible de lire ce fichier.", 'warn');
+    reader.readAsText(file);
+}
+async function importM3UUrl() {
+    const url = (document.getElementById('m3uUrl') || {}).value || '';
+    if (!/^https?:\/\//i.test(url)) { setM3UStatus("Entre une adresse HTTP ou HTTPS valide.", 'warn'); return; }
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        applyM3U(await response.text());
+    } catch (error) {
+        setM3UStatus("Chargement impossible. Le serveur peut bloquer les requêtes CORS; télécharge la playlist puis importe le fichier.", 'warn');
+    }
+}
+function downloadM3UTemplate() {
+    const rows = ['#EXTM3U'];
+    channelsData.forEach(c => {
+        rows.push('#EXTINF:-1 tvg-id="ebox-' + c.number + '" tvg-name="' + c.name.replace(/"/g, "'") + '" group-title="' + (categoryLabels[c.category] || c.category) + '",' + c.number + ' - ' + c.name);
+        rows.push(c.streamUrl && !c.streamUrl.includes('example.com') ? c.streamUrl : 'https://flux-a-ajouter.invalid/ebox/' + c.id + '.m3u8');
+    });
+    const blob = new Blob([rows.join('\\n') + '\\n'], {type:'audio/x-mpegurl;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='EBOX-43-CHAINES.m3u'; a.click();
+    URL.revokeObjectURL(url);
+}
+function playChannelSource(source) {
+    if (!curVid) return;
+    if (activeHls) { activeHls.destroy(); activeHls = null; }
+    curVid.removeAttribute('src');
+    if (/\.m3u8?(?:$|[?#])/i.test(source)) {
+        if (curVid.canPlayType('application/vnd.apple.mpegurl')) {
+            curVid.src = source; curVid.load();
+        } else if (window.Hls && Hls.isSupported()) {
+            activeHls = new Hls(); activeHls.loadSource(source); activeHls.attachMedia(curVid);
+            activeHls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) showToast('Erreur du flux HLS', 'err'); });
+        } else { showToast('HLS non pris en charge sur ce navigateur', 'err'); }
+    } else { curVid.src = source; curVid.load(); }
+}
+
+// ===== FILTRES & RECHERCHE =====
+function setupFilters() {
+    document.querySelectorAll('.f-btn').forEach(b => {
+        b.addEventListener('click', () => {
+            document.querySelectorAll('.f-btn').forEach(x => x.classList.remove('on'));
+            b.classList.add('on');
+            currentFilter = b.dataset.f;
+            renderChannels();
+        });
+    });
+}
+function setupSearch() {
+    const inp = document.getElementById('q');
+    const btn = document.getElementById('qBtn');
+    if (inp) inp.addEventListener('input', e => { currentSearch = e.target.value; renderChannels(); });
+    if (btn) btn.addEventListener('click', () => { currentSearch = inp.value; renderChannels(); });
+}
+
+// ===== ENREGISTREMENTS D'ÉMISSIONS =====
+function getRecordings() {
+    try { return JSON.parse(localStorage.getItem('eboxRecordings')) || []; }
+    catch { return []; }
+}
+function saveRecordingData(rec) {
+    const all = getRecordings();
+    rec.id = 'rec_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+    rec.createdAt = new Date().toISOString();
+    all.push(rec);
+    localStorage.setItem('eboxRecordings', JSON.stringify(all));
+    showToast('✓ Émission planifiée !', 'ok');
+    renderRecordings();
+    closeRecModal();
+}
+function deleteRecording(id) {
+    const all = getRecordings().filter(r => r.id !== id);
+    localStorage.setItem('eboxRecordings', JSON.stringify(all));
+    showToast('✓ Planification supprimée', 'ok');
+    renderRecordings();
+}
+function getRecStatus(rec) {
+    const now = new Date();
+    const start = new Date(rec.date + 'T' + rec.time);
+    const end = new Date(start.getTime() + (parseInt(rec.duration) || 120) * 60000);
+    if (now < start) return { cls: 'waiting', text: '⏳ En attente' };
+    if (now >= start && now <= end) return { cls: 'now', text: '🔴 En cours' };
+    return { cls: 'done', text: '✓ Terminé' };
+}
+function renderRecordings() {
+    const all = getRecordings().sort((a, b) => (a.date + 'T' + a.time).localeCompare(b.date + 'T' + b.time));
+    const el = document.getElementById('recSec');
+    if (!all.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = 'block';
+    let html = '<div class="rec-hd"><div class="sec-hd" style="border:none;margin:0;padding:0"><div class="sec-icon">📼</div><div class="sec-title">Mes Enregistrements Planifiés (' + all.length + ')</div></div></div><div class="rec-grid">';
+    html += all.map(r => {
+        const st = getRecStatus(r);
+        const ch = channelsData.find(c => c.id === r.channelId) || { name: r.channelName || 'Inconnu', number: '?' };
+        return '<div class="rec-card">' +
+            '<div class="rec-title">📺 ' + (r.title || 'Sans titre') + '<span class="rec-status ' + st.cls + '">' + st.text + '</span></div>' +
+            '<div class="rec-meta">' + (r.date ? new Date(r.date).toLocaleDateString('fr-CA') : '') + ' à ' + (r.time || '?') + ' — ' + (r.duration || 120) + ' min</div>' +
+            '<div><span class="rec-channel">📡 ' + ch.name + '</span><span class="rec-time">' + ch.number + '</span></div>' +
+            '<div style="margin-top:0.2rem;font-size:0.72rem;color:var(--muted)">Qualité: <span style="color:var(--accent2);font-weight:600">' + (r.quality || 'FHD') + '</span></div>' +
+            (r.notes ? '<div style="margin-top:0.2rem;font-size:0.72rem;color:var(--muted)">' + r.notes + '</div>' : '') +
+            '<div class="rec-actions">' +
+                '<button class="rec-btn" onclick="openPlayer('' + r.channelId + '')">▶ Regarder</button>' +
+                '<button class="rec-btn danger" onclick="deleteRecording('' + r.id + '')">🗑 Supprimer</button>' +
+            '</div>' +
+        '</div>';
+    }).join('');
+    html += '</div>';
+    el.innerHTML = html;
+}
+
+// ===== MODAL ENREGISTREMENT =====
+function openRecModal(channelId) {
+    const modal = document.getElementById('recModal');
+    const sel = document.getElementById('recChannel');
+    // Remplir le select des chaînes
+    if (sel) {
+        sel.innerHTML = channelsData.map(c => '<option value="' + c.id + '">' + c.name + ' (Poste ' + c.number + ')</option>').join('');
+        if (channelId) sel.value = channelId;
+    }
+    // Date et heure par défaut = maintenant
+    const now = new Date();
+    const dateInp = document.getElementById('recDate');
+    const timeInp = document.getElementById('recTime');
+    if (dateInp) dateInp.value = now.toISOString().split('T')[0];
+    if (timeInp) timeInp.value = now.toTimeString().slice(0, 5);
+    // Réinitialiser les champs
+    const titleInp = document.getElementById('recTitle');
+    const notesInp = document.getElementById('recNotes');
+    if (titleInp) titleInp.value = '';
+    if (notesInp) notesInp.value = '';
+    if (modal) modal.classList.add('show');
+}
+function closeRecModal() { document.getElementById('recModal').classList.remove('show'); }
+function saveRecording() {
+    const title = document.getElementById('recTitle').value.trim();
+    const channelId = document.getElementById('recChannel').value;
+    const date = document.getElementById('recDate').value;
+    const time = document.getElementById('recTime').value;
+    const duration = document.getElementById('recDuration').value;
+    const quality = document.getElementById('recQuality').value;
+    const notes = document.getElementById('recNotes').value.trim();
+
+    if (!title) { showToast('Entrez un nom d'émission', 'err'); return; }
+    if (!date || !time) { showToast('Entrez une date et une heure', 'err'); return; }
+
+    const ch = channelsData.find(c => c.id === channelId);
+    saveRecordingData({ title, channelId, channelName: ch ? ch.name : '', date, time, duration, quality, notes });
+}
+
+// ===== MODE TV =====
+let tvConnected = false, tvCode = '', tvTimerInt = null, tvExp = 0;
+function generateTvCode() {
+    tvCode = Math.floor(1000 + Math.random() * 9000).toString();
+    tvExp = Date.now() + 10 * 60 * 1000;
+    const cEl = document.getElementById('tvCode');
+    const dEl = document.getElementById('tvCodeDisp');
+    if (cEl) cEl.textContent = tvCode;
+    if (dEl) dEl.textContent = tvCode;
+    if (tvTimerInt) clearInterval(tvTimerInt);
+    tvTimerInt = setInterval(updTvTimer, 1000);
+    updTvTimer();
+    setTimeout(() => { if (!tvConnected && document.getElementById('tvModal').classList.contains('show')) connectTv(); }, 10000);
+}
+function updTvTimer() {
+    const rem = Math.max(0, Math.ceil((tvExp - Date.now()) / 1000));
+    const m = Math.floor(rem / 60).toString().padStart(2, '0');
+    const s = (rem % 60).toString().padStart(2, '0');
+    const el = document.getElementById('tvTimer');
+    if (el) el.textContent = rem > 0 ? 'Expire dans ' + m + ':' + s : 'Code expiré — générez-en un nouveau';
+}
+function connectTv() {
+    tvConnected = true;
+    const pan = document.getElementById('tvConnectPanel');
+    const con = document.getElementById('tvConnected');
+    const ban = document.getElementById('tvBanner');
+    const dot = document.getElementById('tvDot');
+    const btn = document.getElementById('tvBtn');
+    if (pan) pan.style.display = 'none';
+    if (con) con.classList.add('v');
+    if (ban) ban.classList.add('v');
+    if (dot) dot.style.display = 'inline-block';
+    if (btn) btn.classList.add('on');
+    showToast('📺 Téléviseur connecté !', 'ok');
+    localStorage.setItem('eboxTvConnected', 'true');
+    localStorage.setItem('eboxTvCode', tvCode);
+}
+function disconnectTv() {
+    tvConnected = false; tvCode = '';
+    const pan = document.getElementById('tvConnectPanel');
+    const con = document.getElementById('tvConnected');
+    const ban = document.getElementById('tvBanner');
+    const dot = document.getElementById('tvDot');
+    const btn = document.getElementById('tvBtn');
+    if (pan) pan.style.display = 'block';
+    if (con) con.classList.remove('v');
+    if (ban) ban.classList.remove('v');
+    if (dot) dot.style.display = 'none';
+    if (btn) btn.classList.remove('on');
+    if (tvTimerInt) clearInterval(tvTimerInt);
+    localStorage.removeItem('eboxTvConnected');
+    localStorage.removeItem('eboxTvCode');
+    showToast('Téléviseur déconnecté', 'err');
+}
+function openTvModal() {
+    if (tvConnected) { if (confirm('Déconnecter le téléviseur ?')) disconnectTv(); return; }
+    document.getElementById('tvModal').classList.add('show');
+    if (!tvCode) generateTvCode();
+}
+function closeTvModal() { document.getElementById('tvModal').classList.remove('show'); }
+function castToTv(channelId) {
+    if (!tvConnected) { showToast('Connectez d'abord un téléviseur (Mode TV)', 'err'); openTvModal(); return; }
+    const ch = channelsData.find(c => c.id === channelId);
+    if (ch) showToast('📺 Lancé sur TV : ' + ch.name, 'ok');
+}
+function restoreTv() {
+    if (localStorage.getItem('eboxTvConnected') === 'true') {
+        tvConnected = true; tvCode = localStorage.getItem('eboxTvCode') || '';
+        const ban = document.getElementById('tvBanner');
+        const dot = document.getElementById('tvDot');
+        const btn = document.getElementById('tvBtn');
+        const disp = document.getElementById('tvCodeDisp');
+        if (ban) ban.classList.add('v');
+        if (dot) dot.style.display = 'inline-block';
+        if (btn) btn.classList.add('on');
+        if (disp) disp.textContent = tvCode;
+    }
+}
+
+// ===== NAVIGATION =====
+function scrollToSaved() {
+    const el = document.getElementById('savedSec');
+    if (el && el.style.display !== 'none') el.scrollIntoView({behavior:'smooth', block:'start'});
+    else showToast('Aucun favori', 'err');
+}
+function scrollToRecs() {
+    const el = document.getElementById('recSec');
+    if (el && el.style.display !== 'none') el.scrollIntoView({behavior:'smooth', block:'start'});
+    else showToast('Aucun enregistrement planifié', 'err');
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+    renderChannels();
+    renderSavedChannels();
+    renderRecordings();
+    renderQualityTable();
+    setupFilters();
+    setupSearch();
+    restoreTv();
+    // Remplir le select du modal enregistrement
+    const sel = document.getElementById('recChannel');
+    if (sel) sel.innerHTML = channelsData.map(c => '<option value="' + c.id + '">' + c.name + ' (Poste ' + c.number + ')</option>').join('');
+});
+
+// Échap ferme tout
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closePlayer(); closeTvModal(); closeRecModal(); }
+});
+</script>
 </body>
 </html>
