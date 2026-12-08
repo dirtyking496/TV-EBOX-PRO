@@ -312,8 +312,13 @@ footer{text-align:center;padding:1.5rem 1rem;color:var(--muted);font-size:0.7rem
 </div>
 <section class="quality-sec" id="m3uTools" style="padding-top:1rem">
   <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem">
-    <h2 style="font-size:1rem;margin-bottom:.35rem">📡 Playlist M3U — 43 chaînes</h2>
-    <p style="color:var(--muted);font-size:.8rem;margin-bottom:.8rem">Importe une playlist M3U/M3U8 pour associer les vrais flux aux chaînes EBOX. Tu peux aussi télécharger le modèle de 43 entrées.</p>
+    <h2 style="font-size:1rem;margin-bottom:.35rem">📡 Playlists M3U — Québec et Canada</h2>
+    <p style="color:var(--muted);font-size:.8rem;margin-bottom:.8rem">Chargement automatique des chaînes publiques répertoriées pour le Québec et le Canada. Les flux soumis à des restrictions géographiques ou retirés par leur diffuseur peuvent ne pas fonctionner.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.65rem">
+      <button class="btn btn-g" type="button" onclick="loadPublicM3U()">↻ Charger / actualiser les chaînes publiques</button>
+      <a class="btn btn-s" href="https://iptv-org.github.io/iptv/subdivisions/ca-qc.m3u" target="_blank" rel="noopener">Playlist Québec</a>
+      <a class="btn btn-s" href="https://iptv-org.github.io/iptv/countries/ca.m3u" target="_blank" rel="noopener">Playlist Canada</a>
+    </div>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap">
       <input id="m3uFile" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" onchange="importM3UFile()">
       <label class="btn btn-p" for="m3uFile" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;touch-action:manipulation">Importer un fichier M3U</label>
@@ -817,30 +822,74 @@ function parseM3U(text) {
     }
     return parsed;
 }
-function applyM3U(text) {
+function m3uCategory(meta) {
+    const g = ((meta.match(/group-title="([^"]+)"/i) || [])[1] || '').toLowerCase();
+    if (/news|news\s*&\s*weather|information/.test(g)) return 'info';
+    if (/movie|film|cinema/.test(g)) return 'films';
+    if (/series|series|drama/.test(g)) return 'series';
+    if (/kids|children|family|animation/.test(g)) return 'famille';
+    if (/documentary|education|science|travel/.test(g)) return 'decouverte';
+    if (/lifestyle|food|cooking/.test(g)) return 'lifestyle';
+    return 'public';
+}
+function saveImportedStreams() {
+    try {
+        localStorage.setItem('eboxImportedStreams', JSON.stringify(
+            channelsData.filter(c => c.streamUrl && /^https?:\/\//i.test(c.streamUrl) && !/example\.com|\.invalid/i.test(c.streamUrl))
+                .map(c => ({id:c.id, number:c.number, name:c.name, category:c.category, lang:c.lang, url:c.streamUrl, desc:c.desc}))
+        ));
+    } catch (e) {}
+}
+function applyM3U(text, sourceLabel) {
     const entries = parseM3U(text);
-    let matched = 0;
+    let matched = 0, added = 0;
     for (const entry of entries) {
         const id = (entry.meta.match(/tvg-id="([^"]+)"/i) || [])[1] || '';
         const tvgName = (entry.meta.match(/tvg-name="([^"]+)"/i) || [])[1] || '';
         const displayName = (entry.meta.split(',').slice(1).join(',') || '').trim();
-        const channel = channelsData.find(c =>
+        const label = tvgName || displayName || id || 'Chaîne publique';
+        let channel = channelsData.find(c =>
             (id && (id === c.id || id === 'ebox-' + c.number)) ||
             (tvgName && normalizeChannelName(tvgName) === normalizeChannelName(c.name)) ||
-            (displayName && normalizeChannelName(displayName).includes(normalizeChannelName(c.name)))
+            (displayName && normalizeChannelName(displayName) === normalizeChannelName(c.name))
         );
         if (channel) { channel.streamUrl = entry.url; matched++; }
+        else {
+            const safeId = normalizeChannelName(id || label).slice(0,48) || ('flux' + (channelsData.length + 1));
+            const dynamicId = 'm3u-' + safeId;
+            channel = channelsData.find(c => c.id === dynamicId);
+            if (!channel) {
+                const lang = (entry.meta.match(/tvg-language="([^"]+)"/i) || [])[1] || '—';
+                channel = {id:dynamicId, number:Math.max(500,...channelsData.map(c => Number(c.number)||0))+1,
+                    name:label, category:m3uCategory(entry.meta), price:'Gratuit — source publique',
+                    lang:lang.slice(0,12), vod:false, desc:'Flux public importé depuis ' + (sourceLabel || 'une playlist M3U') + '. Disponibilité selon le diffuseur et la région.',
+                    quality:'HD', resolution:'Variable', audio:'Selon le flux', streamUrl:entry.url};
+                channelsData.push(channel); added++;
+            } else channel.streamUrl = entry.url;
+        }
     }
-    try {
-        localStorage.setItem('eboxImportedStreams', JSON.stringify(
-            channelsData.filter(c => c.streamUrl && !c.streamUrl.includes('example.com') && !c.streamUrl.includes('.invalid'))
-                .map(c => ({id:c.id, url:c.streamUrl}))
-        ));
-    } catch (e) {}
-    setM3UStatus(entries.length + " flux détecté(s) — " + matched + " chaîne(s) EBOX associée(s).", matched ? 'ok' : 'warn');
-    renderChannels();
-    renderSavedChannels();
-    return {entries:entries.length, matched};
+    saveImportedStreams();
+    setM3UStatus((sourceLabel ? sourceLabel + ' : ' : '') + entries.length + ' flux lus — ' + matched + ' chaîne(s) EBOX associée(s), ' + added + ' chaîne(s) publique(s) ajoutée(s).', entries.length ? 'ok' : 'warn');
+    renderChannels(); renderSavedChannels(); renderQualityTable();
+    return {entries:entries.length, matched, added};
+}
+async function loadPublicM3U() {
+    setM3UStatus('Téléchargement des playlists publiques du Québec et du Canada…', 'info');
+    const sources = [
+        {label:'Québec', url:'https://iptv-org.github.io/iptv/subdivisions/ca-qc.m3u'},
+        {label:'Canada', url:'https://iptv-org.github.io/iptv/countries/ca.m3u'}
+    ];
+    let total = {entries:0,matched:0,added:0}, failures = [];
+    for (const src of sources) {
+        try {
+            const response = await fetch(src.url, {cache:'no-cache'});
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const result = applyM3U(await response.text(), src.label);
+            total.entries += result.entries; total.matched += result.matched; total.added += result.added;
+        } catch (e) { failures.push(src.label); }
+    }
+    if (total.entries) setM3UStatus(total.entries + ' entrées chargées (Québec + Canada) — ' + total.added + ' nouvelles chaînes ajoutées, ' + total.matched + ' chaînes EBOX associées.' + (failures.length ? ' Source inaccessible : ' + failures.join(', ') + '.' : ''), 'ok');
+    else setM3UStatus('Les playlists ne sont pas accessibles depuis le navigateur. Utilise les liens directs ci-dessus pour les télécharger, puis importe le fichier M3U.', 'warn');
 }
 function importM3UFile() {
     const input = document.getElementById('m3uFile');
@@ -1102,10 +1151,17 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         const imported = JSON.parse(localStorage.getItem('eboxImportedStreams') || '[]');
         imported.forEach(item => {
-            const channel = channelsData.find(c => c.id === item.id);
-            if (channel && /^https?:\/\//i.test(item.url || '')) channel.streamUrl = item.url;
+            if (!/^https?:\/\//i.test(item.url || '')) return;
+            let channel = channelsData.find(c => c.id === item.id);
+            if (!channel && String(item.id || '').startsWith('m3u-')) {
+                channel = {id:item.id, number:item.number || Math.max(500,...channelsData.map(c => Number(c.number)||0))+1,
+                    name:item.name || 'Chaîne importée', category:item.category || 'public', price:'Gratuit — source publique',
+                    lang:item.lang || '—', vod:false, desc:item.desc || 'Chaîne importée depuis une playlist M3U.',
+                    quality:'HD', resolution:'Variable', audio:'Selon le flux', streamUrl:item.url};
+                channelsData.push(channel);
+            } else if (channel) channel.streamUrl = item.url;
         });
-        if (imported.length) setM3UStatus(imported.length + ' flux importé(s) restauré(s) depuis cet appareil.', 'ok');
+        if (imported.length) setM3UStatus(imported.length + ' flux importé(s) restauré(s) sur cet appareil.', 'ok');
     } catch (e) {}
     renderChannels();
     renderSavedChannels();
@@ -1114,6 +1170,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setupFilters();
     setupSearch();
     restoreTv();
+    // Les flux publics sont importés automatiquement une première fois, puis conservés localement.
+    if (!localStorage.getItem('eboxImportedStreams')) loadPublicM3U();
     // Remplir le select du modal enregistrement
     const sel = document.getElementById('recChannel');
     if (sel) sel.innerHTML = channelsData.map(c => '<option value="' + c.id + '">' + c.name + ' (Poste ' + c.number + ')</option>').join('');
