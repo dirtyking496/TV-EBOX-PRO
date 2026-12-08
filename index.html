@@ -627,7 +627,7 @@ function groupByCategory(arr) {
 
 function cardHtml(c) {
     const prem = c.category === 'premium';
-    return '<div class="card ' + (prem ? 'premium' : '') + '" data-id="' + c.id + '" onclick="openPlayer('' + c.id + '')">' +
+    return '<div class="card ' + (prem ? 'premium' : '') + '" data-id="' + c.id + '" onclick="openPlayer(\'' + c.id + '\')">' +
         '<div class="num">' + c.number + '</div>' +
         '<div class="info">' +
             '<div class="name">' + c.name + '</div>' +
@@ -736,9 +736,9 @@ function openPlayer(channelId) {
             '</div>' +
             '<div class="actions">' +
                 '<button class="btn btn-p" onclick="togglePlay()" id="mpBtn">▶ Lecture</button>' +
-                '<button class="btn ' + (saved ? 'btn-s' : 'btn-g') + '" id="svBtn" onclick="toggleSave('' + ch.id + '')">' + (saved ? '✓ Favori' : '⭐ Enregistrer') + '</button>' +
-                '<button class="btn btn-w" onclick="openRecModal('' + ch.id + '')">📋 Planifier</button>' +
-                '<button class="btn btn-s" onclick="castToTv('' + ch.id + '')">📺 Lancer sur TV</button>' +
+                '<button class="btn ' + (saved ? 'btn-s' : 'btn-g') + '" id="svBtn" onclick="toggleSave(\'' + ch.id + '\')">' + (saved ? '✓ Favori' : '⭐ Enregistrer') + '</button>' +
+                '<button class="btn btn-w" onclick="openRecModal(\'' + ch.id + '\')">📋 Planifier</button>' +
+                '<button class="btn btn-s" onclick="castToTv(\'' + ch.id + '\')">📺 Lancer sur TV</button>' +
                 '<button class="btn btn-s" onclick="closePlayer()">✕ Fermer</button>' +
             '</div>' +
         '</div>';
@@ -944,8 +944,8 @@ function renderRecordings() {
             '<div style="margin-top:0.2rem;font-size:0.72rem;color:var(--muted)">Qualité: <span style="color:var(--accent2);font-weight:600">' + (r.quality || 'FHD') + '</span></div>' +
             (r.notes ? '<div style="margin-top:0.2rem;font-size:0.72rem;color:var(--muted)">' + r.notes + '</div>' : '') +
             '<div class="rec-actions">' +
-                '<button class="rec-btn" onclick="openPlayer('' + r.channelId + '')">▶ Regarder</button>' +
-                '<button class="rec-btn danger" onclick="deleteRecording('' + r.id + '')">🗑 Supprimer</button>' +
+                '<button class="rec-btn" onclick="openPlayer(\'' + r.channelId + '\')">▶ Regarder</button>' +
+                '<button class="rec-btn danger" onclick="deleteRecording(\'' + r.id + '\')">🗑 Supprimer</button>' +
             '</div>' +
         '</div>';
     }).join('');
