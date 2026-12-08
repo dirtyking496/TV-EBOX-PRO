@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EBOX TV VOD - Canaux Français Québec</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">App VOD 2026</div>
+            <h1>EBOX TV <span>Canaux VOD</span><br>Français Québec</h1>
+            <p class="hero-subtitle">Application complète avec lecteur intégré et fonction Enregistrer</p>
+            <div class="hero-stats">
+                <div class="stat"><div class="stat-number">50+</div><div class="stat-label">Canaux FR</div></div>
+                <div class="stat"><div class="stat-number">4</div><div class="stat-label">Super Écran</div></div>
+                <div class="stat"><div class="stat-number">VOD</div><div class="stat-label">Sur Demande</div></div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="filter-bar">
+        <button class="filter-btn active" data-filter="all">Tous</button>
+        <button class="filter-btn" data-filter="premium">Premium</button>
+        <button class="filter-btn" data-filter="films">Films</button>
+        <button class="filter-btn" data-filter="series">Séries</button>
+        <button class="filter-btn" data-filter="base">Base</button>
+        <button class="filter-btn" data-filter="info">Info</button>
+        <button class="filter-btn" data-filter="decouverte">Découverte</button>
+        <button class="filter-btn" data-filter="famille">Famille</button>
+        <button class="filter-btn" data-filter="lifestyle">Lifestyle</button>
+    </nav>
+
+    <main>
+        <section class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Rechercher une chaîne...">
+                <button id="searchBtn">🔍</button>
+            </div>
+        </section>
+
+        <section id="channelsContainer">
+            <!-- Les canaux seront injectés par JS -->
+        </section>
+    </main>
+
+    <footer>
+        <p>EBOX TV VOD App - Guide des canaux Français Québec 2026</p>
+        <p>Les prix et disponibilités sont sujets à changement.</p>
+    </footer>
+
+    <script src="js/channels.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
